@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToastFM Banking</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="bank-ui" class="hidden">
+        <div class="bank-container">
+            <div class="bank-header">
+                <div class="bank-logo">
+                    <i class="fas fa-university"></i>
+                    <h1 id="bank-name">ToastFM Bank</h1>
+                </div>
+                <div class="atm-badge" id="atm-badge">
+                    <i class="fas fa-credit-card"></i> ATM
+                </div>
+            </div>
+
+            <div class="bank-cards">
+                <div class="card" id="main-card">
+                    <div class="card-chip"><i class="fas fa-microchip"></i></div>
+                    <div class="card-number" id="card-number">****-****-****-0000</div>
+                    <div class="card-holder">
+                        <span>CARD HOLDER</span>
+                        <strong id="card-name">Unknown</strong>
+                    </div>
+                    <div class="card-balance">
+                        <span>BALANCE</span>
+                        <strong id="card-balance">$0</strong>
+                    </div>
+                </div>
+                <div class="card savings-card hidden" id="savings-card">
+                    <div class="card-chip"><i class="fas fa-piggy-bank"></i></div>
+                    <div class="card-number" id="savings-number">****-****-****-0000</div>
+                    <div class="card-holder">
+                        <span>SAVINGS</span>
+                        <strong id="savings-name">Unknown</strong>
+                    </div>
+                    <div class="card-balance">
+                        <span>BALANCE</span>
+                        <strong id="savings-balance">$0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bank-tabs">
+                <button class="tab active" data-tab="overview"><i class="fas fa-chart-line"></i> Overview</button>
+                <button class="tab" data-tab="deposit"><i class="fas fa-plus-circle"></i> Deposit</button>
+                <button class="tab" data-tab="withdraw"><i class="fas fa-minus-circle"></i> Withdraw</button>
+                <button class="tab" data-tab="transfer"><i class="fas fa-exchange-alt"></i> Transfer</button>
+                <button class="tab" data-tab="history"><i class="fas fa-history"></i> History</button>
+                <button class="tab" data-tab="savings"><i class="fas fa-piggy-bank"></i> Savings</button>
+            </div>
+
+            <div class="bank-content">
+                <div id="tab-overview" class="tab-content active">
+                    <div class="chart-container">
+                        <canvas id="balanceChart"></canvas>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="quick-btn" id="qa-deposit"><i class="fas fa-plus"></i> Quick Deposit</button>
+                        <button class="quick-btn" id="qa-withdraw"><i class="fas fa-minus"></i> Quick Withdraw</button>
+                    </div>
+                </div>
+
+                <div id="tab-deposit" class="tab-content">
+                    <h2><i class="fas fa-plus-circle"></i> Deposit Cash</h2>
+                    <p class="info-text">Deposit cash into your bank account</p>
+                    <div class="preset-amounts">
+                        <button class="preset-btn" data-amount="100">$100</button>
+                        <button class="preset-btn" data-amount="500">$500</button>
+                        <button class="preset-btn" data-amount="1000">$1,000</button>
+                        <button class="preset-btn" data-amount="5000">$5,000</button>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="deposit-amount" placeholder="Custom amount" min="1">
+                    </div>
+                    <button class="action-btn primary" id="deposit-btn"><i class="fas fa-check"></i> Deposit</button>
+                </div>
+
+                <div id="tab-withdraw" class="tab-content">
+                    <h2><i class="fas fa-minus-circle"></i> Withdraw Cash</h2>
+                    <p class="info-text">Withdraw cash from your bank account</p>
+                    <div class="preset-amounts">
+                        <button class="preset-btn" data-amount="20">$20</button>
+                        <button class="preset-btn" data-amount="50">$50</button>
+                        <button class="preset-btn" data-amount="100">$100</button>
+                        <button class="preset-btn" data-amount="500">$500</button>
+                        <button class="preset-btn" data-amount="1000">$1,000</button>
+                        <button class="preset-btn" data-amount="2000">$2,000</button>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="withdraw-amount" placeholder="Custom amount" min="1">
+                    </div>
+                    <button class="action-btn primary" id="withdraw-btn"><i class="fas fa-check"></i> Withdraw</button>
+                </div>
+
+                <div id="tab-transfer" class="tab-content">
+                    <h2><i class="fas fa-exchange-alt"></i> Transfer Money</h2>
+                    <p class="info-text">Send money to another player</p>
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="number" id="transfer-target" placeholder="Player ID">
+                    </div>
+                    <div class="input-group">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="transfer-amount" placeholder="Amount" min="1">
+                    </div>
+                    <button class="action-btn primary" id="transfer-btn"><i class="fas fa-paper-plane"></i> Send</button>
+                </div>
+
+                <div id="tab-history" class="tab-content">
+                    <h2><i class="fas fa-history"></i> Transaction History</h2>
+                    <div class="history-actions">
+                        <button class="small-btn danger" id="clear-history"><i class="fas fa-trash"></i> Clear</button>
+                    </div>
+                    <div id="transaction-list" class="transaction-list">
+                        <div class="loading">Loading transactions...</div>
+                    </div>
+                </div>
+
+                <div id="tab-savings" class="tab-content">
+                    <h2><i class="fas fa-piggy-bank"></i> Savings Account</h2>
+                    <div id="savings-status">
+                        <p>You do not have a savings account.</p>
+                        <button class="action-btn primary" id="open-savings"><i class="fas fa-plus"></i> Open Savings Account</button>
+                    </div>
+                    <div id="savings-active" class="hidden">
+                        <div class="savings-balance-box">
+                            <span>Savings Balance</span>
+                            <strong id="savings-active-balance">$0</strong>
+                        </div>
+                        <h3>Transfer Between Accounts</h3>
+                        <div class="input-group">
+                            <span class="input-prefix">$</span>
+                            <input type="number" id="savings-transfer-amount" placeholder="Amount" min="1">
+                        </div>
+                        <button class="action-btn primary" id="savings-to-checking"><i class="fas fa-arrow-down"></i> Savings → Checking</button>
+                        <button class="action-btn secondary" id="checking-to-savings"><i class="fas fa-arrow-up"></i> Checking → Savings</button>
+                        <button class="small-btn danger" id="close-savings" style="margin-top: 15px;"><i class="fas fa-times"></i> Close Savings Account</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bank-footer">
+                <span id="cash-on-hand">Cash on hand: $0</span>
+                <button class="close-btn" id="close-bank"><i class="fas fa-times"></i> Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pin-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2><i class="fas fa-lock"></i> Set Up ATM PIN</h2>
+            <p>Enter a 4-digit PIN for ATM access</p>
+            <div class="pin-dots">
+                <span class="pin-dot" id="pin-0"></span>
+                <span class="pin-dot" id="pin-1"></span>
+                <span class="pin-dot" id="pin-2"></span>
+                <span class="pin-dot" id="pin-3"></span>
+            </div>
+            <p class="pin-error hidden" id="pin-error">PINs do not match</p>
+            <div class="numpad">
+                <button class="num-btn" data-num="1">1</button>
+                <button class="num-btn" data-num="2">2</button>
+                <button class="num-btn" data-num="3">3</button>
+                <button class="num-btn" data-num="4">4</button>
+                <button class="num-btn" data-num="5">5</button>
+                <button class="num-btn" data-num="6">6</button>
+                <button class="num-btn" data-num="7">7</button>
+                <button class="num-btn" data-num="8">8</button>
+                <button class="num-btn" data-num="9">9</button>
+                <button class="num-btn clear" id="pin-clear">C</button>
+                <button class="num-btn" data-num="0">0</button>
+                <button class="num-btn enter" id="pin-enter"><i class="fas fa-check"></i></button>
+            </div>
+            <button class="small-btn" id="pin-skip">Skip</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

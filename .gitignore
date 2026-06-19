@@ -1,0 +1,18 @@
+# Node
+node_modules/
+
+# Zip files
+*.zip
+
+# Discord bot logs
+toastfm_bot/bot.log
+toastfm_bot/bot.err
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Keep only the framework
+/*
+!/toastfm_core/
+!/toastfm_bot/

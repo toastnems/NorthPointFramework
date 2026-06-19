@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>toastfm Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>toastfm Admin</h1>
+            <div class="header-info">
+                <span id="player-count">0 players</span>
+                <span id="api-status" class="status-badge">Connecting...</span>
+                <button onclick="logout()" class="btn-sm">Lock</button>
+            </div>
+        </header>
+
+        <div id="login-screen" class="screen">
+            <div class="login-card">
+                <h2>Admin Panel</h2>
+                <p>Only in-game admins can access this panel</p>
+                <button onclick="login()" class="btn">Connect</button>
+                <p id="login-error" class="error hidden"></p>
+            </div>
+        </div>
+
+        <div id="main-screen" class="screen hidden">
+            <nav class="tabs">
+                <button class="tab active" data-tab="dashboard">Dashboard</button>
+                <button class="tab" data-tab="players">Players</button>
+                <button class="tab" data-tab="economy">Economy</button>
+                <button class="tab" data-tab="commands">Commands</button>
+                <button class="tab" data-tab="announce">Announce</button>
+            </nav>
+
+            <div class="tab-content">
+                <!-- Dashboard -->
+                <div id="tab-dashboard" class="tab-pane active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Online Players</h3>
+                            <div class="stat-value" id="stat-players">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Money Supply</h3>
+                            <div class="stat-value" id="stat-total-money">$0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Cash</h3>
+                            <div class="stat-value" id="stat-cash">$0</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Bank</h3>
+                            <div class="stat-value" id="stat-bank">$0</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="economy-chart"></canvas>
+                    </div>
+                    <div class="top-players">
+                        <h3>Richest Players</h3>
+                        <table id="top-players-table">
+                            <thead><tr><th>#</th><th>Name</th><th>Total</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Players -->
+                <div id="tab-players" class="tab-pane">
+                    <div class="toolbar">
+                        <input type="text" id="player-search" placeholder="Search by name or citizenid..." />
+                    </div>
+                    <table id="players-table">
+                        <thead>
+                            <tr><th>ID</th><th>Name</th><th>CitizenID</th><th>Job</th><th>Gang</th><th>Cash</th><th>Bank</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Economy -->
+                <div id="tab-economy" class="tab-pane">
+                    <div class="toolbar">
+                        <label>Days: <select id="history-days" onchange="loadHistory()">
+                            <option value="7">7</option>
+                            <option value="14">14</option>
+                            <option value="30">30</option>
+                        </select></label>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="transactions-chart"></canvas>
+                    </div>
+                    <table id="transactions-table">
+                        <thead><tr><th>Date</th><th>Type</th><th>Total</th><th>Count</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <!-- Commands -->
+                <div id="tab-commands" class="tab-pane">
+                    <div class="command-card">
+                        <h3>Execute Command</h3>
+                        <div class="input-group">
+                            <input type="text" id="command-input" placeholder="/toastfm_car adder" />
+                            <button onclick="executeCommand()" class="btn">Run</button>
+                        </div>
+                        <div id="command-output" class="output hidden"></div>
+                    </div>
+                    <div class="command-card">
+                        <h3>Available Commands</h3>
+                        <ul id="command-list"></ul>
+                    </div>
+                </div>
+
+                <!-- Announce -->
+                <div id="tab-announce" class="tab-pane">
+                    <div class="command-card">
+                        <h3>Send Announcement</h3>
+                        <input type="text" id="announce-title" placeholder="Title (optional)" />
+                        <textarea id="announce-message" placeholder="Message..." rows="4"></textarea>
+                        <button onclick="sendAnnouncement()" class="btn">Send to All Players</button>
+                        <div id="announce-output" class="output hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: transparent;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #hud {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .hud-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            backdrop-filter: blur(4px);
+        }
+
+        .hud-item .icon { font-size: 14px; }
+        .hud-item .value { min-width: 40px; text-align: right; }
+
+        .money { color: #4ade80; }
+        .bank { color: #60a5fa; }
+        .health { color: #ef4444; }
+        .armor { color: #94a3b8; }
+        .hunger { color: #f59e0b; }
+        .thirst { color: #38bdf8; }
+
+        .hud-bar {
+            width: 60px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .hud-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+
+        .bar-green { background: #4ade80; }
+        .bar-yellow { background: #fbbf24; }
+        .bar-red { background: #ef4444; }
+        .bar-blue { background: #60a5fa; }
+        .bar-orange { background: #f59e0b; }
+        .bar-sky { background: #38bdf8; }
+
+        #job-label {
+            background: rgba(250, 204, 21, 0.15);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.3);
+        }
+
+        #street-label {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #94a3b8;
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body>
+    <div id="street-label"></div>
+    <div id="hud">
+        <div class="hud-item money"><span class="icon">$</span><span class="value" id="hud-cash">0</span></div>
+        <div class="hud-item bank"><span class="icon">🏦</span><span class="value" id="hud-bank">0</span></div>
+        <div class="hud-item health">
+            <span class="icon">❤</span>
+            <div class="hud-bar"><div class="hud-bar-fill bar-green" id="hud-health-bar" style="width:100%"></div></div>
+            <span class="value" id="hud-health">200</span>
+        </div>
+        <div class="hud-item armor">
+            <span class="icon">🛡</span>
+            <div class="hud-bar"><div class="hud-bar-fill bar-blue" id="hud-armor-bar" style="width:0%"></div></div>
+            <span class="value" id="hud-armor">0</span>
+        </div>
+        <div class="hud-item hunger">
+            <span class="icon">🍔</span>
+            <div class="hud-bar"><div class="hud-bar-fill bar-orange" id="hud-hunger-bar" style="width:100%"></div></div>
+        </div>
+        <div class="hud-item thirst">
+            <span class="icon">💧</span>
+            <div class="hud-bar"><div class="hud-bar-fill bar-sky" id="hud-thirst-bar" style="width:100%"></div></div>
+        </div>
+        <div class="hud-item" id="job-label">Unemployed</div>
+    </div>
+
+    <script>
+        window.addEventListener('message', function(e) {
+            const d = e.data;
+            if (d.type === 'updateHud') {
+                document.getElementById('hud-cash').textContent = d.cash?.toLocaleString() || '0';
+                document.getElementById('hud-bank').textContent = d.bank?.toLocaleString() || '0';
+
+                if (d.health !== undefined) {
+                    const pct = Math.max(0, Math.min(100, (d.health / 200) * 100));
+                    document.getElementById('hud-health').textContent = d.health;
+                    const bar = document.getElementById('hud-health-bar');
+                    bar.style.width = pct + '%';
+                    bar.className = 'hud-bar-fill ' + (pct > 60 ? 'bar-green' : pct > 30 ? 'bar-yellow' : 'bar-red');
+                }
+
+                if (d.armor !== undefined) {
+                    const pct = Math.max(0, Math.min(100, d.armor));
+                    document.getElementById('hud-armor').textContent = d.armor;
+                    document.getElementById('hud-armor-bar').style.width = pct + '%';
+                }
+
+                if (d.hunger !== undefined) {
+                    document.getElementById('hud-hunger-bar').style.width = Math.max(0, Math.min(100, d.hunger)) + '%';
+                }
+                if (d.thirst !== undefined) {
+                    document.getElementById('hud-thirst-bar').style.width = Math.max(0, Math.min(100, d.thirst)) + '%';
+                }
+
+                const jobEl = document.getElementById('job-label');
+                if (d.job) {
+                    jobEl.textContent = d.job + (d.onduty ? ' (ON)' : '');
+                    jobEl.style.display = 'flex';
+                } else {
+                    jobEl.style.display = 'none';
+                }
+            }
+        });
+
+        function getStreetName() {
+            const p = GetEntityCoords(PlayerPedId(), false);
+            const zone = GetStreetNameAtCoord(p[0], p[1], p[2]);
+            SetTimeout(() => {
+                const name = GetStreetNameFromHashKey(zone) + ', ' + GetStreetNameFromHashKey(GetNameOfZone(p[0], p[1], p[2]));
+                document.getElementById('street-label').textContent = name;
+            }, 100);
+        }
+    </script>
+</body>
+</html>

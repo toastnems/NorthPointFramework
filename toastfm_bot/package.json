@@ -1,0 +1,13 @@
+{
+    "name": "toastfm-bot",
+    "version": "1.0.0",
+    "description": "Discord bot for toastfm FiveM framework",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js"
+    },
+    "dependencies": {
+        "discord.js": "^14.15.0",
+        "node-fetch": "^2.7.0"
+    }
+}

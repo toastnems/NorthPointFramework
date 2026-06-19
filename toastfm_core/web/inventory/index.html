@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div id="inv-ui" class="hidden">
+        <div class="inv-container">
+            <div class="inv-header">
+                <h2><i class="fas fa-suitcase"></i> Inventory</h2>
+                <div id="inv-weight" class="weight-bar">
+                    <div class="weight-fill" id="weight-fill"></div>
+                    <span id="weight-text">0 / 24 kg</span>
+                </div>
+                <button class="inv-close" id="close-inv"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="inv-hotbar" id="hotbar"></div>
+
+            <div class="inv-grid" id="inv-grid">
+                <div class="empty-slot">No items</div>
+            </div>
+
+            <div class="inv-footer">
+                <div class="inv-info" id="item-info">
+                    <span class="info-placeholder">Hover an item to see details</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="context-menu" class="context-menu hidden">
+        <button id="ctx-use"><i class="fas fa-hand-pointer"></i> Use</button>
+        <button id="ctx-drop"><i class="fas fa-trash"></i> Drop</button>
+        <button id="ctx-give"><i class="fas fa-gift"></i> Give</button>
+    </div>
+
+    <!-- Give Modal -->
+    <div id="give-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3><i class="fas fa-gift"></i> Give Item</h3>
+            <p id="give-item-name">Item</p>
+            <div class="input-group">
+                <input type="number" id="give-amount" placeholder="Amount" min="1" value="1">
+            </div>
+            <div id="player-list" class="player-list"></div>
+            <button class="small-btn" id="give-cancel">Cancel</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
